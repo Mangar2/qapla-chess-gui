@@ -95,13 +95,13 @@ namespace {
                 if (!patterns.empty()) {
                     patterns += ";";
                 }
-                patterns += OsDialogs::fileTypePattern(extension);
+                patterns += QaplaWindows::OsDialogs::fileTypePattern(extension);
             }
             if (patterns.empty()) {
                 // "*.*" and not "*": the Windows dialog reads the first as "everything".
                 patterns = "*.*";
             }
-            nameStrings.push_back(ascii_to_wstring(OsDialogs::describeFileTypes(kind)));
+            nameStrings.push_back(ascii_to_wstring(QaplaWindows::OsDialogs::describeFileTypes(kind)));
             specStrings.push_back(ascii_to_wstring(patterns));
             // COMDLG_FILTERSPEC stores only pointers, not strings. nameStrings/specStrings keep
             // the actual data alive.
