@@ -520,6 +520,47 @@ ActionResult stopTournament(StopMode mode) {
                      "done yet.");
 }
 
+QaplaHelpers::ConfigData tournamentSettingsState() {
+    auto& tournamentData = TournamentData::instance();
+    auto settings = tournamentData.settingsSections();
+    settings.addGlobalParameter("concurrency",
+        std::to_string(tournamentData.getExternalConcurrency()));
+    return settings;
+}
+
+std::optional<std::string> tournamentSettingsLockedReason() {
+    // The engines are frozen for exactly as long as the other settings, so one rule serves both.
+    return engineSelectionLockedReason(TournamentData::instance());
+}
+
+ActionResult applyTournamentSettings(const QaplaHelpers::ConfigData& settings,
+    const std::vector<std::string>& groups, std::optional<uint32_t> concurrency) {
+    auto& tournamentData = TournamentData::instance();
+    if (!groups.empty()) {
+        if (auto locked = tournamentSettingsLockedReason()) {
+            return failed(*locked);
+        }
+    }
+    if (concurrency && *concurrency < 1) {
+        return failed("concurrency must be at least 1");
+    }
+
+    if (!groups.empty()) {
+        tournamentData.takeSettingsSections(settings, groups);
+    }
+    if (concurrency) {
+        tournamentData.setExternalConcurrency(*concurrency);
+        // Live only while really running, for the reason given in applySettings().
+        if (tournamentData.getState() == TournamentData::State::Running) {
+            tournamentData.setPoolConcurrency(*concurrency, true, true);
+        }
+    }
+    if (!groups.empty() || concurrency) {
+        switchToTournamentView();
+    }
+    return succeeded("");
+}
+
 ActionResult tournamentStatus() {
     return succeeded(statusText(TournamentData::instance()));
 }

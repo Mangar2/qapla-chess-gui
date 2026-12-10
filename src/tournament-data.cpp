@@ -47,6 +47,7 @@
 #include <game-manager/adjudication-manager.h>
 #include "imgui-table.h"
 
+#include <algorithm>
 #include <format>
 
 
@@ -960,6 +961,79 @@ namespace QaplaWindows {
             return e.what();
         }
         return {};
+    }
+
+    QaplaHelpers::ConfigData TournamentData::settingsSections() const {
+        const std::string id = QaplaTester::TournamentFile::id;
+        QaplaHelpers::ConfigData settings;
+        settings.setSectionList("tournament", id, tournamentConfiguration_->getSections());
+        settings.setSectionList("openings", id, tournamentOpening_->getSections());
+        settings.setSectionList("pgnoutput", id, tournamentPgn_->getSections());
+
+        // A switched-off adjudication has no section, the same as the window stores it.
+        QaplaHelpers::IniFile::SectionList draw;
+        if (drawConfig().active) {
+            draw.push_back(QaplaConfiguration::toDrawAdjudicationSection(drawConfig(), id));
+        }
+        settings.setSectionList("draw", id, draw);
+        QaplaHelpers::IniFile::SectionList resign;
+        if (resignConfig().active) {
+            resign.push_back(QaplaConfiguration::toResignAdjudicationSection(resignConfig(), id));
+        }
+        settings.setSectionList("resign", id, resign);
+
+        // The same translation saveTournament() makes: the global settings in force, and the
+        // participants without the keys those settings already set.
+        const auto each = QaplaConfiguration::toEachSection(eachEngineConfig_, id);
+        settings.setSectionList("each", id, { each });
+        settings.setSectionList("engine", id, QaplaConfiguration::withoutEachDefaults(
+            QaplaConfiguration::toParticipantSections(engineConfigurations_, id), each));
+        return settings;
+    }
+
+    void TournamentData::takeSettingsSections(const QaplaHelpers::ConfigData& settings,
+        const std::vector<std::string>& groups) {
+        const std::string id = QaplaTester::TournamentFile::id;
+        const auto takes = [&](const std::string& group) {
+            return std::ranges::find(groups, group) != groups.end();
+        };
+        const auto sectionsOf = [&](const std::string& group) {
+            return settings.getSectionList(group, id).value_or(QaplaHelpers::IniFile::SectionList{});
+        };
+
+        auto& configData = QaplaConfiguration::Configuration::instance().getConfigData();
+        for (const auto* group : { "tournament", "openings", "pgnoutput", "draw", "resign" }) {
+            if (takes(group)) {
+                configData.setSectionList(group, id, sectionsOf(group));
+            }
+        }
+
+        if (takes("each") || takes("engine")) {
+            QaplaHelpers::IniFile::Section each{ .name = "each", .entries = {} };
+            each.addEntry("id", id);
+            if (const auto eachSections = sectionsOf("each"); !eachSections.empty()) {
+                each = eachSections.front();
+            }
+            auto resolved = QaplaConfiguration::resolveEachDefaults(each, sectionsOf("engine"));
+
+            // The selection list also remembers the engines the user switched off, with their
+            // settings. A state file has no room for them; they are kept unless they now play.
+            std::unordered_set<std::string> participants;
+            for (const auto& engine : resolved.engines) {
+                participants.insert(engine.getValue("name").value_or(""));
+            }
+            for (const auto& engine : configData.getSectionList("engine", id)
+                    .value_or(QaplaHelpers::IniFile::SectionList{})) {
+                if (engine.getValue("selected") == "false"
+                    && !participants.contains(engine.getValue("name").value_or(""))) {
+                    resolved.engines.push_back(engine);
+                }
+            }
+            configData.setSectionList("each", id, { std::move(resolved.each) });
+            configData.setSectionList("engine", id, std::move(resolved.engines));
+        }
+
+        loadConfig();
     }
 
 }

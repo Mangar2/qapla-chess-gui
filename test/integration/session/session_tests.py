@@ -18,6 +18,7 @@ EXPECTED_TOOLS = [
     "configure_sprt",
     "configure_epd",
     "configure_clop",
+    "tournament_settings",
     "manage_engines",
 ]
 

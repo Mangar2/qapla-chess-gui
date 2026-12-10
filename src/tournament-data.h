@@ -403,6 +403,33 @@ namespace QaplaWindows {
          */
         std::string loadTournament(const std::string& filename);
 
+        /**
+         * @brief The tournament's settings in the form a state file has them.
+         *
+         * The sections "tournament", "openings", "pgnoutput", "draw", "resign", "each" and
+         * "engine", each with the id "tournament", built from what the tournament holds now:
+         * the engines are the participants only, "each" holds the global settings in force, and
+         * a switched-off adjudication has no section. Read with the CLI's rules this is the same
+         * tournament.
+         *
+         * @return The sections.
+         */
+        [[nodiscard]] QaplaHelpers::ConfigData settingsSections() const;
+
+        /**
+         * @brief Takes settings in the form of a state file into the tournament.
+         *
+         * Replaces the sections of the named groups the way loading a state file does -- "each"
+         * and "engine" are translated into the GUI's layering, see resolveEachDefaults() -- and
+         * reloads the tournament's configuration from them. Engines the user deselected stay in
+         * the selection list unless the new participants include them. Game results are kept.
+         *
+         * @param settings The sections, in the form settingsSections() returns them.
+         * @param groups The groups to take; the others stay as they are.
+         */
+        void takeSettingsSections(const QaplaHelpers::ConfigData& settings,
+            const std::vector<std::string>& groups);
+
 	private:
   
         /**

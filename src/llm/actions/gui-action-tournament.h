@@ -21,6 +21,8 @@
 
 #include "gui-action-types.h"
 
+#include <base-elements/ini-file.h>
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -147,5 +149,34 @@ struct TournamentSettings {
 
 /** @brief Whether the tournament could be started exactly as configured. */
 [[nodiscard]] bool tournamentIsReadyToStart();
+
+/**
+ * @brief The tournament's settings in the form a state file has them, plus the concurrency as
+ * the global parameter "concurrency". See TournamentData::settingsSections().
+ */
+[[nodiscard]] QaplaHelpers::ConfigData tournamentSettingsState();
+
+/**
+ * @brief Why the settings cannot change now, or nothing when they can.
+ *
+ * While a tournament runs or stops, everything except the concurrency is fixed: the tournament
+ * was built from it at its start.
+ */
+[[nodiscard]] std::optional<std::string> tournamentSettingsLockedReason();
+
+/**
+ * @brief Takes settings in the form of a state file, and the concurrency, into the tournament.
+ *
+ * The caller has checked the sections against the definitions. Nothing is taken when the
+ * settings are locked (see tournamentSettingsLockedReason()) or the concurrency is below 1.
+ *
+ * @param settings The sections, in the form tournamentSettingsState() returns them.
+ * @param groups The groups to take; the others stay as they are.
+ * @param concurrency The concurrency to set, if it is to change. Takes effect on a running
+ *        tournament at once.
+ * @return Success, or why nothing was taken.
+ */
+[[nodiscard]] ActionResult applyTournamentSettings(const QaplaHelpers::ConfigData& settings,
+    const std::vector<std::string>& groups, std::optional<uint32_t> concurrency);
 
 } // namespace QaplaLlm::Actions

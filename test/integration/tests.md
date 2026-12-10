@@ -19,7 +19,7 @@ anything.
 
 | Name | Description |
 |---|---|
-| session-starts | The GUI comes up, publishes its eleven tools and shuts down again |
+| session-starts | The GUI comes up, publishes its twelve tools and shuts down again |
 | session-empty-sandbox | A test's configuration directory starts as a fresh installation — no engines |
 | session-health-needs-no-token | `/health` answers without the token, so liveness can always be checked |
 | session-tools-need-the-token | `/tools`, `/status` and `/shutdown` are refused without the shared secret |
@@ -108,6 +108,17 @@ engine finds all four in hundredths of a second and the test can assert *how man
 | sprt-has-its-own-configuration | Configuring a tournament leaves the SPRT settings alone |
 | sprt-concurrency-survives-a-stop | An abrupt stop leaves the configured concurrency alone |
 | sprt-stop-while-running | A long SPRT test can be stopped from outside |
+
+## settings (2 tests)
+
+`tournament_settings` takes its parameters from the settings definitions of qapla-engine-tester.
+The test reads them from the published schema rather than listing them, so a key added there is
+tested here without a change.
+
+| Name | Description |
+|---|---|
+| settings-tournament-every-key | Every parameter of `tournament_settings` is set on its own and comes back in its answer |
+| settings-tournament-refused-changes-nothing | A call with one refused parameter leaves every setting as it was |
 
 ## persistence (4 tests)
 

@@ -18,6 +18,7 @@
  */
 
 #include "gui-tools.h"
+#include "gui-tools-settings.h"
 #include "gui-tools-shared.h"
 #include "../actions/gui-action-app.h"
 #include "../actions/gui-action-engines.h"
@@ -264,6 +265,7 @@ void registerGuiTools(GuiToolRegistry& registry) {
     registerSprtTools(registry);
     registerEpdTools(registry);
     registerClopTools(registry);
+    registerSettingsTools(registry);
     registerAppTools(registry);
     registerEngineTools(registry);
     // Appended rather than slotted in beside the other configure_* tools: the order is the stable

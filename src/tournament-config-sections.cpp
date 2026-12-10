@@ -190,6 +190,7 @@ QaplaHelpers::IniFile::Section toOpeningsSection(
     section.addEntry("start", std::to_string(openings.start + 1));
     section.addEntry("srand", std::to_string(openings.seed));
     section.addEntry("policy", openings.policy);
+    section.addEntry("variant", openings.chess960 ? "chess960" : "standard");
     return section;
 }
 
@@ -206,6 +207,8 @@ QaplaHelpers::IniFile::Section toPgnOutputSection(
     section.addEntry("eval", options.includeEval ? "true" : "false");
     section.addEntry("depth", options.includeDepth ? "true" : "false");
     section.addEntry("pv", options.includePv ? "true" : "false");
+    section.addEntry("notation", options.lan ? "lan" : "san");
+    section.addEntry("perround", options.perRound ? "true" : "false");
     return section;
 }
 

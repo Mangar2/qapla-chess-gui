@@ -317,6 +317,10 @@ class GuiSession:
     def tool_names(self) -> List[str]:
         return self._remote().tool_names()
 
+    def tools(self) -> List[Dict[str, Any]]:
+        """The published tool specs, schemas included."""
+        return self._remote().tools()
+
     def _remote(self) -> RemoteControl:
         if self.remote is None:
             raise RemoteControlError("the session is not running")
