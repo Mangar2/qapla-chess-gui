@@ -67,7 +67,8 @@ public:
      * @brief Populates all viewer windows with current game data.
      */
     void populateViews() {
-        clearRunningFlags();
+        std::vector<uint32_t> readThisFrame;
+        size_t skipped = 0;
 
         // Three passes over every game manager, each taking the pool's lock and then the lock of
         // a manager that is playing a game. Timed apart, because this is where a stalled frame
@@ -76,7 +77,7 @@ public:
         QaplaWindows::UiThreadWatch::Section games("boards:games");
         // Never waits: a game that is writing its record right now is drawn a frame later
         // instead. See GameManagerPool::tryWithGameRecords for what waiting here cost.
-        poolAccess_->tryWithGameRecords(
+        skipped = poolAccess_->tryWithGameRecords(
             [&](const QaplaTester::GameRecord& game, uint32_t gameIndex) {
                 // Inside the manager's own lock. Timed apart from the pass around it, because
                 // the two answer different questions: this is the work, the difference is the
@@ -84,7 +85,7 @@ public:
                 QaplaWindows::UiThreadWatch::Section fill("boards:fill");
                 ensureWindowExists(gameIndex);
                 boardWindows_[gameIndex].setFromGameRecord(game);
-                boardWindows_[gameIndex].setRunning(true);
+                readThisFrame.push_back(gameIndex);
             },
             [&](uint32_t gameIndex) -> bool {
                 // Runs under the pool's lock, before the manager's own is taken: window
@@ -97,6 +98,7 @@ public:
         );
 
         }
+        updateRunningFlags(readThisFrame, skipped);
         {
         QaplaWindows::UiThreadWatch::Section engines("boards:engines");
         poolAccess_->tryWithEngineRecords(
@@ -207,11 +209,26 @@ private:
     }
 
     /**
-     * @brief Resets the running flag for all windows.
+     * @brief Sets the running flags from the games read in this frame.
+     *
+     * The games are read without waiting, so a game whose manager is busy -- typically while one
+     * game ends and the next one starts -- is skipped for this frame. A skipped game is not known
+     * to have stopped: treating it as stopped made a running tournament look finished for one
+     * frame, and with a single game that was enough to end the tournament's running state. So
+     * the flags are only cleared when every game could be read; otherwise each window keeps its
+     * last state and the answer follows a frame later.
+     *
+     * @param readThisFrame Indices of the games read in this frame.
+     * @param skipped Number of running games that could not be read in this frame.
      */
-    void clearRunningFlags() {
-        for (auto& window : boardWindows_) {
-            window.setRunning(false);
+    void updateRunningFlags(const std::vector<uint32_t>& readThisFrame, size_t skipped) {
+        if (skipped == 0) {
+            for (auto& window : boardWindows_) {
+                window.setRunning(false);
+            }
+        }
+        for (const auto gameIndex : readThisFrame) {
+            boardWindows_[gameIndex].setRunning(true);
         }
     }
 
