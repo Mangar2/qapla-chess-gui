@@ -27,13 +27,13 @@
 #include "imgui-game-list.h"
 #include "../test-environment.h"
 #include "analysis-data.h"
+#include "os-helpers.h"
 
 #include <engine-handling/engine-worker-factory.h>
 #include <opening/pgn-io.h>
 
 #include <filesystem>
 #include <algorithm>
-#include <cstdlib>
 #include <fstream>
 
 namespace QaplaTest {
@@ -135,14 +135,14 @@ void registerAnalysisTests(ImGuiTestEngine* engine) {
         std::filesystem::remove(outputPath);
         data.config().inputFile = inputPath;
         data.config().moveTimeMs = 50;
-        if (const char* pgnOverride = std::getenv("QAPLA_TEST_ANALYSIS_PGN")) {
-            data.config().inputFile = pgnOverride;
+        if (const auto pgnOverride = QaplaHelpers::OsHelpers::getEnv("QAPLA_TEST_ANALYSIS_PGN")) {
+            data.config().inputFile = *pgnOverride;
         }
-        if (const char* moveTime = std::getenv("QAPLA_TEST_ANALYSIS_MOVETIME")) {
-            data.config().moveTimeMs = std::stoull(moveTime);
+        if (const auto moveTime = QaplaHelpers::OsHelpers::getEnv("QAPLA_TEST_ANALYSIS_MOVETIME")) {
+            data.config().moveTimeMs = std::stoull(*moveTime);
         }
-        if (const char* concurrency = std::getenv("QAPLA_TEST_ANALYSIS_CONCURRENCY")) {
-            data.setExternalConcurrency(static_cast<uint32_t>(std::stoul(concurrency)));
+        if (const auto concurrency = QaplaHelpers::OsHelpers::getEnv("QAPLA_TEST_ANALYSIS_CONCURRENCY")) {
+            data.setExternalConcurrency(static_cast<uint32_t>(std::stoul(*concurrency)));
         }
         data.outputPgn().pgnOptions().file = outputPath;
         data.outputPgn().pgnOptions().append = false;

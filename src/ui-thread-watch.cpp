@@ -49,7 +49,7 @@ std::chrono::milliseconds UiThreadWatch::stallThreshold() {
     // The environment is read once: it belongs to the run, and reading it per frame would itself
     // cost more than the thing being measured. It also wins over everything else, so that a test
     // runner can pin a number no part of the application then argues with.
-    static const std::optional<std::chrono::milliseconds> fromEnvironment = []
+    static const std::optional<std::chrono::milliseconds> fromEnvironment = []()
         -> std::optional<std::chrono::milliseconds> {
         const auto configured = QaplaHelpers::OsHelpers::getEnv("QAPLA_STALL_THRESHOLD_MS");
         if (!configured) {
