@@ -43,6 +43,9 @@ struct AnalysisSettings {
     /** @brief Milliseconds the engine may think about each position. */
     std::optional<uint64_t> moveTimeMs;
 
+    /** @brief True to leave the opening book unsearched, false to search every move. */
+    std::optional<bool> skipBook;
+
     /** @brief The PGN file the analysed games are written to. */
     std::optional<std::string> outputFile;
 

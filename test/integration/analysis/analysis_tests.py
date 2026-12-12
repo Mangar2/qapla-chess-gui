@@ -113,6 +113,34 @@ def get_tests() -> List[Dict[str, Any]]:
             ],
         },
         {
+            "name": "analysis-skips-the-book",
+            "description": "skip_book leaves games without any evaluation out; switched off, they are analysed",
+            "engines": [ec.QAPLA],
+            "steps": [
+                # The played games carry no evaluation at all: with the book skipped they are
+                # book from their first move to their last, and nothing is left to analyse.
+                {"call": "configure_backward_analysis",
+                 "args": {"engines": [ec.QAPLA], "pgn_file": "{played}", "move_time_ms": 200,
+                          "skip_book": True, "output_file": "{sandbox}/analysed.pgn",
+                          "append_output": False},
+                 "id": "config"},
+                {"call": "start", "args": {"type": "analysis"}, "expect_ok": False, "id": "refused"},
+                {"call": "configure_backward_analysis", "args": {"skip_book": False}, "id": "searched"},
+                {"call": "start", "args": {"type": "analysis"}, "id": "start"},
+                {"wait": "analysis", "timeout": 180, "id": "run"},
+            ],
+            "validators": [
+                {"type": "content", "step": "config", "pattern": "Opening book: skipped"},
+                {"type": "failed", "step": "refused"},
+                {"type": "content", "step": "refused", "pattern": "did not start"},
+                {"type": "content", "step": "searched", "pattern": "Opening book: searched"},
+                {"type": "ok", "step": "start"},
+                {"type": "content", "step": "start", "pattern": "2 games"},
+                {"type": "waitReason", "step": "run", "expected": "finished"},
+                {"type": "custom", "check": _every_move_was_evaluated},
+            ],
+        },
+        {
             "name": "analysis-shows-up-in-the-state",
             "description": "/state reports the analysis beside the other activities",
             "engines": [ec.QAPLA],

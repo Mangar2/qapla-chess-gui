@@ -132,6 +132,16 @@ killing the process would skip the shutdown that writes the settings.
 | persistence-saved-tournament-loads-after-a-restart | A finished tournament written to a file is read back in a new session |
 | persistence-load-a-file-that-is-not-there | Loading a missing results file is refused rather than half-applied |
 
+## analysis (5 tests)
+
+| Name | Description |
+|---|---|
+| analysis-recomputes-every-position | Two played games are analysed backwards and written out with a score for every half move, players kept |
+| analysis-needs-a-pgn-file | Starting without games to read is refused, with the reason |
+| analysis-takes-a-new-concurrency-while-it-runs | Concurrency changes during a run; the other settings are refused |
+| analysis-skips-the-book | `skip_book` leaves games without any evaluation out, so the run is refused; switched off, the games are analysed |
+| analysis-shows-up-in-the-state | `/state` reports the analysis beside the other activities |
+
 ## minimized (1 test, Windows only)
 
 A minimized window draws nothing and its frame loop sleeps. Tool calls are carried out in that

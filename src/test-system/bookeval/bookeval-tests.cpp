@@ -177,6 +177,38 @@ void registerBookEvalTests(ImGuiTestEngine* engine) {
         IM_CHECK_EQ(scoredPositions(data.config().outFile), POSITIONS);
     };
 
+    tst = IM_REGISTER_TEST(engine, "BookEval", "PositionsPerRunAreSearchedRunByRun");
+    tst->TestFunc = [](ImGuiTestContext* ctx) {
+        prepareTestEnvironment(ctx);
+        auto& data = QaplaWindows::BookEvalData::instance();
+        data.config().bookFile = writeTestBook("qapla-bookeval-gui-limit-in.bok");
+        data.config().outFile = freshOutFile("qapla-bookeval-gui-limit-out.bok");
+        data.config().limit = QaplaWindows::BookEvalData::LIMIT_DEPTH;
+        data.config().limitValue = 2;
+        data.config().maxPositions = 5;
+        // A failed check leaves the test at once; the limit must not outlive it either way.
+        struct ResetLimit {
+            ~ResetLimit() { QaplaWindows::BookEvalData::instance().config().maxPositions = 0; }
+        } resetLimit;
+        data.setExternalConcurrency(1);
+        selectFirstEngine(data);
+
+        // Five positions a run: the twelve take three runs, each going on where the last stopped.
+        const std::vector<size_t> expected = { 5, 10, POSITIONS };
+        for (const auto count : expected) {
+            data.evaluate();
+            ctx->Yield(2);
+            const bool ended = QaplaTest::Common::waitForCondition(ctx, [&data]() {
+                return !data.isBusy();
+            }, 60.0F);
+            const auto scored = scoredPositions(data.config().outFile);
+            ctx->LogInfo("after a run: %zu of %zu positions scored", scored, POSITIONS);
+            IM_CHECK(ended);
+            IM_CHECK_EQ(scored, count);
+        }
+        IM_CHECK(data.isComplete());
+    };
+
     tst = IM_REGISTER_TEST(engine, "BookEval", "ChatbotShowsARunningEvaluation");
     tst->TestFunc = [](ImGuiTestContext* ctx) {
         prepareTestEnvironment(ctx);

@@ -49,6 +49,11 @@ namespace {
             "Milliseconds the engine may think about EACH position. NOT a clock: every position "
             "of every game gets exactly this, which is what makes the evaluations comparable. A "
             "game of 80 half moves therefore takes 80 times this per engine. Default 1000."));
+        params.push_back(Api::boolParam<Request>("skip_book", &AnalysisSettings::skipBook,
+            "True leaves the opening book unsearched: the moves before the first move the PGN "
+            "gives an evaluation are taken as the book (the way the tester writes its book moves) "
+            "and are not searched; a game without any evaluation is left out. False, the default, "
+            "searches every move."));
         params.push_back(Api::stringParam<Request>("output_file", &AnalysisSettings::outputFile,
             "Path of the PGN file the analysed games are written to, as they finish. Must not be "
             "the file being read. Its directory has to exist; the file itself is created."));
@@ -66,7 +71,7 @@ void registerAnalysisTools(GuiToolRegistry& registry) {
         {.name = "configure_backward_analysis",
             .description =
                 "Sets everything about the backward analysis: engines, pgn_file, move_time_ms, "
-                "output_file, append_output, concurrency. Each field independent and optional -- "
+                "skip_book, output_file, append_output, concurrency. Each field independent and optional -- "
                 "pass ONLY what the user asked to change, and pass them together in one call "
                 "when they asked for several. Unset fields keep their previous value (this "
                 "session or an earlier one). The response reports the full resulting "

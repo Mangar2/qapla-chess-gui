@@ -42,6 +42,8 @@ namespace QaplaWindows {
             float indent = 10.0F;               ///< Indentation for controls
             bool drawDetails = true;            ///< Whether to draw detailed options
             bool showCollapsingHeader = true;   ///< Whether to show collapsing header
+            /// Whether to offer one file per round; a run without rounds has no use for it.
+            bool showPerRound = true;
             /// Files last written here, newest first; nullptr or empty hides the dropdown.
             const std::vector<std::string>* recentFiles = nullptr;
         };

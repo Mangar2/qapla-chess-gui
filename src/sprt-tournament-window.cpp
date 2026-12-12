@@ -257,7 +257,7 @@ bool SprtTournamentWindow::drawInput() {
     changed |= tournamentData.getGlobalSettings().drawTimeControl(
         { .controlWidth = inputWidth, .controlIndent = 10.0F }, false, false);
     changed |= tournamentData.tournamentPgn().draw(
-        { .inputWidth = inputWidth, .fileInputWidth = fileInputWidth });
+        { .inputWidth = inputWidth, .fileInputWidth = fileInputWidth, .showPerRound = false });
     changed |= tournamentData.tournamentAdjudication().draw(inputWidth, 10.0F);
 
     ImGui::Spacing();

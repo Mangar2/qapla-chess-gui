@@ -69,6 +69,9 @@ namespace QaplaWindows {
             std::string limit = LIMIT_DEPTH;    ///< depth, nodes or movetime
             uint64_t limitValue = 9;            ///< Plies, nodes or milliseconds
             uint32_t saveIntervalS = 60;        ///< Seconds between two saves of the evaluated book
+            /// 2: a node carries the score of the position after its move, 1: of the one before.
+            uint32_t version = 2;
+            uint64_t maxPositions = 0;          ///< Positions searched in one run, 0 for all
         };
 
         BookEvalData();

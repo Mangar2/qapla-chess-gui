@@ -51,6 +51,18 @@ std::string writeTestPgn() {
     return path.string();
 }
 
+/** @brief A game with two book moves before its first evaluation, and one with none at all. */
+std::string writeBookTestPgn() {
+    const auto path = std::filesystem::temp_directory_path() / "qapla-analysis-gui-book-in.pgn";
+    std::ofstream out(path, std::ios::trunc);
+    out << "[Event \"Test\"]\n[White \"Book\"]\n[Black \"Game\"]\n[Result \"1-0\"]\n\n"
+           "1. e4 e5 2. Bc4 {+0.30/8} Nc6 {-0.20/8} 3. Qh5 {+0.50/8} Nf6 {-9.00/8} "
+           "4. Qxf7# {+99.00/1} 1-0\n\n";
+    out << "[Event \"Test\"]\n[White \"No\"]\n[Black \"Evaluation\"]\n[Result \"0-1\"]\n\n"
+           "1. f3 e5 2. g4 Qh4# 0-1\n\n";
+    return path.string();
+}
+
 } // namespace
 
 void registerAnalysisTests(ImGuiTestEngine* engine) {
@@ -122,6 +134,70 @@ void registerAnalysisTests(ImGuiTestEngine* engine) {
         ctx->LogInfo("finished %zu of %zu, busy=%d", data.getFinishedCount(), data.getTotalCount(),
             data.isBusy() ? 1 : 0);
         IM_CHECK(done);
+    };
+
+    tst = IM_REGISTER_TEST(engine, "Analysis", "SkippedBookLeavesUnevaluatedGamesOut");
+    tst->TestFunc = [](ImGuiTestContext* ctx) {
+        prepareTestEnvironment(ctx);
+
+        auto& data = QaplaWindows::AnalysisData::instance();
+
+        std::vector<QaplaTester::EngineConfig> engines;
+        for (auto config : QaplaTester::EngineWorkerFactory::getConfigManager().getAllConfigs()) {
+            config.setSelected(true);
+            engines.push_back(config);
+            break;
+        }
+        IM_CHECK(!engines.empty());
+        data.getEngineSelect().setEngineConfigurations(engines);
+
+        const auto outputPath =
+            (std::filesystem::temp_directory_path() / "qapla-analysis-gui-book-out.pgn").string();
+        std::filesystem::remove(outputPath);
+        data.config().moveTimeMs = 50;
+        data.config().skipBook = true;
+        // A failed check leaves the test at once; the setting must not outlive it either way.
+        struct ResetSkipBook {
+            ~ResetSkipBook() { QaplaWindows::AnalysisData::instance().config().skipBook = false; }
+        } resetSkipBook;
+        data.outputPgn().pgnOptions().file = outputPath;
+        data.outputPgn().pgnOptions().append = false;
+        data.outputPgn().pgnOptions().onlyFinishedGames = false;
+
+        QaplaTester::PgnIO reader;
+        auto games = reader.loadGames(writeBookTestPgn(), true);
+        IM_CHECK(games.size() == 2);
+        data.setGames(games);
+        data.setExternalConcurrency(2);
+
+        data.analyse();
+        ctx->Yield(2);
+        // The game without any evaluation is book from its first move to its last.
+        const auto total = data.getTotalCount();
+        ctx->LogInfo("games to analyse with the book skipped: %zu", total);
+        IM_CHECK_EQ(total, size_t(1));
+
+        const bool done = QaplaTest::Common::waitForCondition(ctx, [&data]() {
+            return data.getTotalCount() > 0 && data.getFinishedCount() >= data.getTotalCount()
+                && !data.isBusy();
+        }, 60.0F);
+        IM_CHECK(done);
+
+        QaplaTester::PgnIO written;
+        const auto analysed = written.loadGames(outputPath, true);
+        IM_CHECK_EQ(analysed.size(), size_t(1));
+        if (analysed.size() == 1) {
+            IM_CHECK_EQ(analysed.front().getWhiteEngineName(), std::string("Book"));
+            const auto& history = analysed.front().history();
+            IM_CHECK(history.size() == 7);
+            if (history.size() == 7) {
+                // The two book moves are written as they were read, without an evaluation; every
+                // move after them carries what the engine found.
+                IM_CHECK(!history[0].scoreCp && !history[0].scoreMate);
+                IM_CHECK(!history[1].scoreCp && !history[1].scoreMate);
+                IM_CHECK(history[2].scoreCp || history[2].scoreMate);
+            }
+        }
     };
 
     tst = IM_REGISTER_TEST(engine, "Analysis", "BackwardRunThroughTheChatbot");

@@ -47,6 +47,7 @@ std::string ChatbotStepAnalysisOutput::draw() {
         .fileInputWidth = 500.0F,
         .drawDetails = showMoreOptions_,
         .showCollapsingHeader = false,
+        .showPerRound = false,
         .recentFiles = &recent
     };
     outputPgn.draw(options);

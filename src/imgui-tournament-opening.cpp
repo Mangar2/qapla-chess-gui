@@ -71,6 +71,10 @@ bool ImGuiTournamentOpening::draw(const DrawParams& params,
         changed |= drawSwitchPolicy(params.inputWidth, tutorialContext);
     }
 
+    if (params.showVariant) {
+        changed |= drawVariant(params.inputWidth);
+    }
+
     ImGui::Unindent(params.indent);
     ImGui::PopID();
 
@@ -186,6 +190,22 @@ bool ImGuiTournamentOpening::drawSwitchPolicy(float inputWidth,
         ImGuiControls::annotate(it->second);
     }
 
+    return changed;
+}
+
+bool ImGuiTournamentOpening::drawVariant(float inputWidth) {
+    ImGui::SetNextItemWidth(inputWidth);
+    std::string variant = openings_.chess960 ? "chess960" : "standard";
+    const bool changed = ImGuiControls::selectionBox("Variant", variant, { "standard", "chess960" });
+    openings_.chess960 = (variant == "chess960");
+    ImGuiControls::hooverTooltip(
+        "The chess variant every game is played in:\n"
+        "  standard - Normal chess\n"
+        "  chess960 - Fischer Random: the openings give the start positions, engines that\n"
+        "             offer UCI_Chess960 get it set. WinBoard engines do not play Chess960.\n"
+        "A start position with castling rooks other than on a and h is played as Chess960\n"
+        "under standard as well."
+    );
     return changed;
 }
 

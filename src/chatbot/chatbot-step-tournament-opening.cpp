@@ -68,7 +68,8 @@ std::string ChatbotStepTournamentOpening::draw() {
         .showPlies = showMoreOptions_,
         .showFirstOpening = showMoreOptions_,
         .showRandomSeed = showMoreOptions_,
-        .showSwitchPolicy = showMoreOptions_
+        .showSwitchPolicy = showMoreOptions_,
+        .showVariant = showMoreOptions_
     };
     
     tournamentOpening.draw(drawParams);

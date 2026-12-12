@@ -92,6 +92,25 @@ bool ImGuiTournamentPgn::draw(const DrawOptions& options, const Tutorial::Tutori
 
         if (options.drawDetails) {
             ImGui::SetNextItemWidth(inputWidth);
+            std::string notation = pgnOptions_.lan ? "LAN" : "SAN";
+            changed |= ImGuiControls::selectionBox("Move notation", notation, { "SAN", "LAN" });
+            pgnOptions_.lan = (notation == "LAN");
+            ImGuiControls::hooverTooltip(
+                "How the moves are written:\n"
+                "  SAN - Standard algebraic notation (e4, Nf3, O-O)\n"
+                "  LAN - Long algebraic notation as engines send it (e2e4, g1f3, e1g1)"
+            );
+
+            if (options.showPerRound) {
+                ImGui::SetNextItemWidth(inputWidth);
+                changed |= ImGuiControls::booleanInput("One file per round", pgnOptions_.perRound);
+                ImGuiControls::hooverTooltip(
+                    "Writes the games of every round to a file of their own:\n"
+                    "games.pgn becomes games-round-001.pgn, games-round-002.pgn and so on"
+                );
+            }
+
+            ImGui::SetNextItemWidth(inputWidth);
             changed |= ImGuiControls::booleanInput("Include clock", pgnOptions_.includeClock);
             ImGuiControls::hooverTooltip(
                 "Include time spend for the move\n"

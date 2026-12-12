@@ -55,13 +55,37 @@ std::string ChatbotStepBookEvalLimit::draw() {
         data.updateConfiguration();
     }
 
+    ImGui::SetNextItemWidth(150.0F);
+    std::string version = config.version == 1 ? "1" : "2";
+    if (ImGuiControls::selectionBox("Book version", version, { "2", "1" })) {
+        config.version = version == "1" ? 1 : 2;
+        data.updateConfiguration();
+    }
+    ImGuiControls::hooverTooltip(
+        "What score a move of the evaluated book carries:\n"
+        "  2 - the score of the position after the move, from the side that played it;\n"
+        "      every position is searched (default)\n"
+        "  1 - the score of the position the move is played from\n"
+        "A book evaluated before, in either version and with the same engine and limit,\n"
+        "brings its scores into the run.");
+
+    ImGui::SetNextItemWidth(150.0F);
+    if (ImGuiControls::inputInt<uint64_t>("Positions per run", config.maxPositions, 0, 1000000000, 1000, 100000)) {
+        data.updateConfiguration();
+    }
+    ImGuiControls::hooverTooltip(
+        "Stops the run after this many searched positions; 0 searches all that are left.\n"
+        "Starting again continues where the run stopped.");
+
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
 
     if (ImGuiControls::textButton("Continue")) {
         finished_ = true;
-        summary_ = std::format("Every position is searched with {}.", data.timeControl());
+        summary_ = std::format("Every position is searched with {}, book version {}{}.",
+            data.timeControl(), config.version,
+            config.maxPositions == 0 ? "" : std::format(", {} positions per run", config.maxPositions));
     }
     ImGui::SameLine();
     if (ImGuiControls::textButton("Cancel")) {

@@ -55,13 +55,22 @@ std::string ChatbotStepAnalysisTime::draw() {
     ImGuiControls::hooverTooltip(
         "The search time for a single position. A game of 80 half moves takes 80 times this.");
 
+    if (ImGuiControls::checkbox("Skip the opening book", analysisData.config().skipBook)) {
+        analysisData.updateConfiguration();
+    }
+    ImGuiControls::hooverTooltip(
+        "Leaves the opening book unsearched: the moves before the first move the PGN gives an\n"
+        "evaluation are taken as the book, the way the tester writes its book moves. A game\n"
+        "without any evaluation is left out.");
+
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
 
     if (ImGuiControls::textButton("Continue")) {
         finished_ = true;
-        summary_ = std::format("Every position gets {} ms.", analysisData.config().moveTimeMs);
+        summary_ = std::format("Every position gets {} ms{}.", analysisData.config().moveTimeMs,
+            analysisData.config().skipBook ? ", the opening book is skipped" : "");
     }
 
     ImGui::SameLine();

@@ -76,6 +76,7 @@ TEST_CASE("Openings config round-trips through Settings::Manager", "[config-pers
         openings.start = 3;
         openings.seed = 12345;
         openings.policy = "round";
+        openings.chess960 = true;
 
         auto section = toOpeningsSection(openings, "test-id");
         // The file holds the number of plies itself, as a user writes it on the command line.
@@ -90,6 +91,7 @@ TEST_CASE("Openings config round-trips through Settings::Manager", "[config-pers
         REQUIRE(roundtripped.start == openings.start);
         REQUIRE(roundtripped.seed == openings.seed);
         REQUIRE(roundtripped.policy == openings.policy);
+        REQUIRE(roundtripped.chess960);
     }
 
     SECTION("With plies unset (\"all\")") {
@@ -107,6 +109,7 @@ TEST_CASE("Openings config round-trips through Settings::Manager", "[config-pers
 
         REQUIRE_FALSE(roundtripped.plies.has_value());
         REQUIRE(roundtripped.start == openings.start);
+        REQUIRE_FALSE(roundtripped.chess960);
     }
 }
 
@@ -120,6 +123,8 @@ TEST_CASE("PGN output config round-trips through Settings::Manager", "[config-pe
     options.includeEval = false;
     options.includePv = true;
     options.includeDepth = false;
+    options.lan = true;
+    options.perRound = true;
 
     auto section = toPgnOutputSection(options, "test-id");
     auto& manager = loadGroupIntoManager("pgnoutput", {section});
@@ -133,6 +138,8 @@ TEST_CASE("PGN output config round-trips through Settings::Manager", "[config-pe
     REQUIRE(roundtripped.includeEval == options.includeEval);
     REQUIRE(roundtripped.includePv == options.includePv);
     REQUIRE(roundtripped.includeDepth == options.includeDepth);
+    REQUIRE(roundtripped.lan);
+    REQUIRE(roundtripped.perRound);
 }
 
 TEST_CASE("Draw adjudication config round-trips through Settings::Manager", "[config-persistence]") {

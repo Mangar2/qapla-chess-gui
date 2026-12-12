@@ -69,6 +69,7 @@ namespace QaplaWindows {
             bool showFirstOpening = true;        ///< Show first opening input
             bool showRandomSeed = true;          ///< Show random seed input
             bool showSwitchPolicy = true;        ///< Show switch policy selection
+            bool showVariant = true;             ///< Show the variant selection (standard, Chess960)
         };
 
         /**
@@ -154,6 +155,7 @@ namespace QaplaWindows {
          * @return True if the value was changed, false otherwise.
          */
         bool drawSwitchPolicy(float inputWidth, const Tutorial::TutorialContext& tutorialContext);
+        bool drawVariant(float inputWidth);
 
         QaplaTester::Openings openings_;
         std::string id_;

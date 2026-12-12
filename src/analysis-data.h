@@ -74,6 +74,9 @@ namespace QaplaWindows {
         struct Config {
             std::string inputFile;        ///< The PGN the games were read from, for the record
             uint64_t moveTimeMs = 1000;   ///< Fixed time every position is given
+            /// Leaves the opening book unsearched: the moves before the first evaluated one, and
+            /// games without any evaluation.
+            bool skipBook = false;
         };
 
         AnalysisData();

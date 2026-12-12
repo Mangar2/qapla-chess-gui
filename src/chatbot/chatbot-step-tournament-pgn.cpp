@@ -51,7 +51,9 @@ std::string ChatbotStepTournamentPgn::draw() {
     ImGuiTournamentPgn::DrawOptions options {
         .fileInputWidth = 500.0F,
         .drawDetails = showMoreOptions_,
-        .showCollapsingHeader = false
+        .showCollapsingHeader = false,
+        // An SPRT test plays no rounds.
+        .showPerRound = type_ != EngineSelectContext::SPRT
     };
     tournamentPgn.draw(options);
 

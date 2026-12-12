@@ -86,11 +86,12 @@ namespace {
         const auto& output = data.outputPgn().pgnOptions();
         const auto names = engineNamesOf(data);
         return std::format(
-            "Engines: {}. Games read from: {}. Time per position: {} ms. Analysed games written "
-            "to: {} ({}). Concurrency: {}. {}{}",
+            "Engines: {}. Games read from: {}. Time per position: {} ms. Opening book: {}. "
+            "Analysed games written to: {} ({}). Concurrency: {}. {}{}",
             names.empty() ? "none selected" : joinList(names),
             data.config().inputFile.empty() ? "(not set)" : data.config().inputFile,
             data.config().moveTimeMs,
+            data.config().skipBook ? "skipped" : "searched",
             output.file.empty() ? "(not set)" : output.file,
             output.append ? "append" : "overwrite",
             data.getExternalConcurrency(),
@@ -133,7 +134,7 @@ ActionResult configureAnalysis(const AnalysisSettings& settings) {
     // Concurrency is the one setting a running analysis still takes: it changes how many games
     // run at once and nothing about what is being computed.
     const bool onlyConcurrency = settings.concurrency && !settings.pgnFile && !settings.moveTimeMs
-        && !settings.outputFile && !settings.appendOutput;
+        && !settings.skipBook && !settings.outputFile && !settings.appendOutput;
     if (auto locked = lockedReason(data); locked && !onlyConcurrency) {
         return failed(*locked);
     }
@@ -153,6 +154,9 @@ ActionResult configureAnalysis(const AnalysisSettings& settings) {
         } else {
             data.config().moveTimeMs = *settings.moveTimeMs;
         }
+    }
+    if (settings.skipBook) {
+        data.config().skipBook = *settings.skipBook;
     }
     if (settings.outputFile) {
         if (!directoryExists(*settings.outputFile)) {

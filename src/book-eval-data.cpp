@@ -77,6 +77,9 @@ namespace QaplaWindows {
                 .value_or(9);
             config_.saveIntervalS = QaplaHelpers::to_uint32(section.getValue("saveinterval").value_or(""))
                 .value_or(60);
+            config_.version = section.getValue("version").value_or("2") == "1" ? 1 : 2;
+            config_.maxPositions = QaplaHelpers::to_unsigned_int<uint64_t>(section.getValue("maxpositions").value_or(""))
+                .value_or(0);
             concurrency = QaplaHelpers::to_uint32(section.getValue("concurrency").value_or("")).value_or(1);
         }
 
@@ -106,6 +109,8 @@ namespace QaplaWindows {
         section.addEntry("limit", config_.limit);
         section.addEntry("limitvalue", std::to_string(config_.limitValue));
         section.addEntry("saveinterval", std::to_string(config_.saveIntervalS));
+        section.addEntry("version", std::to_string(config_.version));
+        section.addEntry("maxpositions", std::to_string(config_.maxPositions));
         section.addEntry("concurrency", std::to_string(imguiConcurrency_->getExternalConcurrency()));
         QaplaConfiguration::Configuration::instance().getConfigData()
             .setSectionList(CONFIG_ID, CONFIG_ID, { section });
@@ -211,7 +216,8 @@ namespace QaplaWindows {
                 .bookFile = config_.bookFile,
                 .outFile = config_.outFile,
                 .saveIntervalMs = config_.saveIntervalS * 1000,
-                .maxPositions = 0 }, engine);
+                .maxPositions = config_.maxPositions,
+                .version = config_.version }, engine);
             manager_ = manager;
             recentBookFiles_.add(config_.bookFile);
             recentOutFiles_.add(config_.outFile);
@@ -299,8 +305,9 @@ namespace QaplaWindows {
             return;
         }
         SnackbarManager::instance().showSuccess(std::format(
-            "Book evaluation stopped: {} of {} positions evaluated.\nStart it again to continue.",
-            evaluated, total), false, SNACKBAR_TOPIC);
+            "Book evaluation {}: {} of {} positions evaluated.\nStart it again to continue.",
+            wasStopped_ ? "stopped" : "paused after the positions of this run", evaluated, total),
+            false, SNACKBAR_TOPIC);
     }
 
 }

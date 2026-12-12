@@ -78,6 +78,7 @@ namespace QaplaWindows {
             config_.inputFile = section.getValue("inputfile").value_or("");
             config_.moveTimeMs = QaplaHelpers::to_uint32(section.getValue("movetime").value_or(""))
                 .value_or(1000);
+            config_.skipBook = section.getValue("book").value_or("analyse") == "skip";
             concurrency = QaplaHelpers::to_uint32(section.getValue("concurrency").value_or(""))
                 .value_or(1);
         }
@@ -118,6 +119,7 @@ namespace QaplaWindows {
         section.addEntry("id", CONFIG_ID);
         section.addEntry("inputfile", config_.inputFile);
         section.addEntry("movetime", std::to_string(config_.moveTimeMs));
+        section.addEntry("book", config_.skipBook ? "skip" : "analyse");
         section.addEntry("concurrency", std::to_string(imguiConcurrency_->getExternalConcurrency()));
         QaplaConfiguration::Configuration::instance().getConfigData()
             .setSectionList(CONFIG_ID, CONFIG_ID, { section });
@@ -267,13 +269,15 @@ namespace QaplaWindows {
             for (const auto& engine : engines) {
                 auto manager = std::make_shared<AnalysisManager>();
                 manager->setPgnSink(pgnSave_);
-                totalCount_ += manager->initialize(games_, AnalysisDirection::Backward);
+                totalCount_ += manager->initialize(games_, AnalysisDirection::Backward, config_.skipBook);
                 manager->startRun(engine);
                 managers_.push_back(std::move(manager));
             }
             if (totalCount_ == 0) {
-                SnackbarManager::instance().showWarning(
-                    "None of the games could be replayed, nothing was analysed.", false, SNACKBAR_TOPIC);
+                SnackbarManager::instance().showWarning(config_.skipBook
+                    ? "None of the games could be replayed or carries an evaluation after its book, "
+                      "nothing was analysed."
+                    : "None of the games could be replayed, nothing was analysed.", false, SNACKBAR_TOPIC);
                 managers_.clear();
                 return;
             }
