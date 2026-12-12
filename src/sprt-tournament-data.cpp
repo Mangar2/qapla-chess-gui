@@ -32,6 +32,7 @@
 
 #include <game-manager/game-manager-pool.h>
 #include <engine-handling/engine-option.h>
+#include <engine-handling/engine-worker-factory.h>
 
 #include <base-elements/ini-file.h>
 #include <base-elements/string-helper.h>
@@ -339,6 +340,18 @@ bool SprtTournamentData::mayStartTournament(bool verbose) {
 
 void SprtTournamentData::startTournament() {
     if (!mayStartTournament(true)) {
+        return;
+    }
+    // An engine that is not there would lose every game by forfeit, see TournamentData.
+    std::vector<EngineConfig> selectedEngines;
+    for (const auto& config : engineConfigurations_) {
+        if (config.isSelected()) {
+            selectedEngines.push_back(config);
+        }
+    }
+    if (auto problem = QaplaTester::EngineWorkerFactory::findUnstartableEngine(selectedEngines)) {
+        SnackbarManager::instance().showError("SPRT tournament not started: " + *problem,
+            false, "sprt-tournament");
         return;
     }
     if (!createTournament(true)) {

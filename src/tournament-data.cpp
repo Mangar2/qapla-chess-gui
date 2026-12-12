@@ -350,6 +350,16 @@ namespace QaplaWindows {
         if (!mayStartTournament(verbose)) {
             return;
         }
+        // An engine that is not there would lose every game by forfeit, and the run would look
+        // like a finished tournament. Checked here and not in mayStartTournament(), so the start
+        // button stays enabled and pressing it says why nothing happens.
+        if (auto problem = QaplaTester::EngineWorkerFactory::findUnstartableEngine(getSelectedEngines())) {
+            if (verbose) {
+                SnackbarManager::instance().showError("Tournament not started: " + *problem,
+                    false, "tournament");
+            }
+            return;
+        }
         if (verbose) {
             warnIfNoGauntletEngineSet();
         }
