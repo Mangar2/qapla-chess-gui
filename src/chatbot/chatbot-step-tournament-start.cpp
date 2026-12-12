@@ -57,6 +57,13 @@ void ChatbotStepTournamentStart::setPoolConcurrency(uint32_t count, bool nice, b
     }
 }
 
+bool ChatbotStepTournamentStart::hasResults() const {
+    if (type_ == EngineSelectContext::SPRT) {
+        return SprtTournamentData::instance().hasResults();
+    }
+    return TournamentData::instance().getPlayedGames() > 0;
+}
+
 const char* ChatbotStepTournamentStart::getTournamentName() const {
     return (type_ == EngineSelectContext::SPRT) ? "SPRT tournament" : "tournament";
 }
@@ -101,6 +108,15 @@ std::string ChatbotStepTournamentStart::draw() {
             setPoolConcurrency(static_cast<uint32_t>(concurrency), true, true);
         }
         QaplaWindows::ImGuiControls::hooverTooltip("Start the tournament now with the specified concurrency and engine settings.");
+
+        if (hasResults()) {
+            ImGui::SameLine();
+            if (QaplaWindows::ImGuiControls::textButton("Show Results")) {
+                finished_ = true;
+                return "show-result";
+            }
+            QaplaWindows::ImGuiControls::hooverTooltip("View the results of the loaded tournament without starting it.");
+        }
 
         ImGui::SameLine();
 

@@ -132,6 +132,16 @@ killing the process would skip the shutdown that writes the settings.
 | persistence-saved-tournament-loads-after-a-restart | A finished tournament written to a file is read back in a new session |
 | persistence-load-a-file-that-is-not-there | Loading a missing results file is refused rather than half-applied |
 
+## minimized (1 test, Windows only)
+
+A minimized window draws nothing and its frame loop sleeps. Tool calls are carried out in that
+loop, so it has to be woken for them. Minimizing is driven through user32; on the other systems
+the test is skipped and named as skipped.
+
+| Name | Description |
+|---|---|
+| minimized-window-answers-the-remote-control | With the window minimized the loop sleeps, yet tool calls are answered at once |
+
 ## errors (3 tests, slow)
 
 The broken variants of the diagnostic engine. These take minutes, and unavoidably so: detecting

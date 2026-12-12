@@ -239,6 +239,20 @@ def main() -> int:
             print(f"{Colors.RED}Every selected test needs an engine that is not here.{Colors.RESET}")
             return 1
 
+    # A test that drives the window system can say on which systems it can; elsewhere it is
+    # skipped, and named as skipped in the summary like a test without its engines.
+    runnable = []
+    for test in tests_to_run:
+        only = test.get("platforms")
+        if only and platform.system() not in only:
+            skipped.append(f"{test['name']} (only on {', '.join(only)})")
+        else:
+            runnable.append(test)
+    tests_to_run = runnable
+    if not tests_to_run:
+        print(f"{Colors.RED}Every selected test is for another operating system.{Colors.RESET}")
+        return 1
+
     cumulative = load_previous_results()
     if arguments.skip_passed:
         before = len(tests_to_run)

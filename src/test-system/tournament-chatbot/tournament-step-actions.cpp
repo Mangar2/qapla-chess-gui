@@ -91,6 +91,9 @@ namespace QaplaTest::TournamentChatbot {
                 // Note: This opens a file dialog which cannot be automated
                 return itemClick(ctx, "**/###Load tournament");
 
+            case MenuAction::ShowResults:
+                return itemClick(ctx, "**/###Show Results");
+
             case MenuAction::Cancel:
                 return itemClick(ctx, "**/###Cancel");
         }

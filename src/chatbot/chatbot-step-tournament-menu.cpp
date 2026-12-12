@@ -45,6 +45,13 @@ void ChatbotStepTournamentMenu::saveTournament(const std::string& path) {
     }
 }
 
+bool ChatbotStepTournamentMenu::hasResults() const {
+    if (type_ == EngineSelectContext::SPRT) {
+        return SprtTournamentData::instance().hasResults();
+    }
+    return TournamentData::instance().getPlayedGames() > 0;
+}
+
 const char* ChatbotStepTournamentMenu::getTournamentName() const {
     return (type_ == EngineSelectContext::SPRT) ? "SPRT tournament" : "tournament";
 }
@@ -95,6 +102,15 @@ std::string ChatbotStepTournamentMenu::draw() {
         return "load";
     }
     QaplaWindows::ImGuiControls::hooverTooltip("Load a previously saved tournament from disk and replace the current tournament.");
+
+    if (hasResults()) {
+        ImGui::SameLine();
+        if (QaplaWindows::ImGuiControls::textButton("Show Results")) {
+            finished_ = true;
+            return "show-result";
+        }
+        QaplaWindows::ImGuiControls::hooverTooltip("View the results of the current tournament.");
+    }
 
     ImGui::SameLine();
     if (QaplaWindows::ImGuiControls::textButton("Cancel")) {

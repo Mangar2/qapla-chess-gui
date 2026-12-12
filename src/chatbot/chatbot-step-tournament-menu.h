@@ -27,7 +27,9 @@ namespace QaplaWindows::ChatBot {
 /**
  * @brief Step to ask the user what they want to do with the tournament.
  * 
- * Options: New tournament, Save tournament, Load tournament
+ * Options: New tournament, Save tournament, Load tournament, and Show Results once the current
+ * tournament has played games -- a finished or loaded tournament that is not running ends up here,
+ * and its results must stay viewable.
  * Supports both standard tournaments and SPRT tournaments.
  */
 class ChatbotStepTournamentMenu : public ChatbotStep {
@@ -56,6 +58,9 @@ private:
      * @return The tournament name string.
      */
     [[nodiscard]] const char* getTournamentName() const;
+
+    /** @brief Whether the current tournament has results worth showing. */
+    [[nodiscard]] bool hasResults() const;
 };
 
 } // namespace QaplaWindows::ChatBot

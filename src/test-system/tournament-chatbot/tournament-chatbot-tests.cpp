@@ -649,6 +649,62 @@ namespace QaplaTest {
             cleanupTournamentState();
         };
 
+        // =====================================================================
+        // RESULTS TESTS - results of a tournament that is not running
+        // =====================================================================
+
+        // -----------------------------------------------------------------
+        // Test: A finished tournament offers its results in the menu
+        // -----------------------------------------------------------------
+        tst = IM_REGISTER_TEST(engine, "Tournament/Chatbot/Results", "FinishedTournamentShowsResults");
+        tst->TestFunc = [](ImGuiTestContext* ctx) {
+            prepareTestEnvironment(ctx);
+            ctx->LogInfo("=== Test: Finished Tournament Shows Results ===");
+
+            cleanupTournamentState();
+            resetChatbotToInitialState(ctx);
+            IM_CHECK(hasEnginesAvailable());
+
+            IM_CHECK(createFinishedTournamentState(ctx));
+            ctx->Yield(10);
+
+            // Not running and nothing to continue: the chatbot goes straight to the menu.
+            IM_CHECK(navigateToTournamentChatbot(ctx));
+            ctx->Yield(10);
+
+            IM_CHECK(executeMenuStep(ctx, MenuAction::ShowResults));
+            ctx->Yield(10);
+
+            // The result step is shown: it ends with its own Finish button.
+            IM_CHECK(itemClick(ctx, "**/###Finish"));
+            ctx->Yield(5);
+
+            ctx->LogInfo("=== Test FinishedTournamentShowsResults PASSED ===");
+
+            cleanupTournamentState();
+        };
+
+        // -----------------------------------------------------------------
+        // Test: An empty tournament offers no results
+        // -----------------------------------------------------------------
+        tst = IM_REGISTER_TEST(engine, "Tournament/Chatbot/Results", "EmptyTournamentOffersNoResults");
+        tst->TestFunc = [](ImGuiTestContext* ctx) {
+            prepareTestEnvironment(ctx);
+            ctx->LogInfo("=== Test: Empty Tournament Offers No Results ===");
+
+            cleanupTournamentState();
+            resetChatbotToInitialState(ctx);
+
+            IM_CHECK(navigateToTournamentChatbot(ctx));
+            ctx->Yield(10);
+
+            IM_CHECK(!ctx->ItemExists("**/###Show Results"));
+            IM_CHECK(executeMenuStep(ctx, MenuAction::Cancel));
+            ctx->Yield(5);
+
+            ctx->LogInfo("=== Test EmptyTournamentOffersNoResults PASSED ===");
+        };
+
     }
 
 } // namespace QaplaTest

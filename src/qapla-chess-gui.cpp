@@ -50,14 +50,17 @@
 #include "llm/remote-control-integration.h"
 #include "llm/llm-chat-integration.h"
 #include "llm/remote-control-server.h"
+#include "llm/gui-tool-registry.h"
 #include "data/logo-data.h"
 #include "imgui-frame-rate-limiter.h"
 #include "os-helpers.h"
 #include "command-line.h"
 #include "version.h"
+#include "ui-thread-wakeup.h"
 #include "ui-thread-watch.h"
 #include "ui-update-queue.h"
 
+#include <chrono>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -392,10 +395,28 @@ namespace {
         std::cout << (remoteDesktopMode ? "Remote Desktop mode - " : "Normal mode - ")
                   << frameRateLimiter.getModeDescription() << "\n";
         
+        // A minimized window draws nothing, so the loop sleeps in the event wait. It still has
+        // to run when something is handed over (a tool call of the remote control, a posted
+        // change, a shutdown request -- UiThreadWakeUp ends the wait at once), and now and then
+        // without that: autosave and the activity watch behind GET /wait live in the frame too.
+        QaplaWindows::UiThreadWakeUp::setHandler([]() { glfwPostEmptyEvent(); });
+        constexpr auto MINIMIZED_HOUSEKEEPING_INTERVAL = std::chrono::seconds(10);
+        auto lastMinimizedFrame = std::chrono::steady_clock::now();
+
         while (glfwWindowShouldClose(window) == 0) {
-            if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE) {
-                glfwWaitEvents(); 
-                continue;
+            const bool minimized = glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE;
+            if (minimized) {
+                glfwWaitEventsTimeout(
+                    std::chrono::duration<double>(MINIMIZED_HOUSEKEEPING_INTERVAL).count());
+                const bool hasWork = QaplaLlm::GuiToolRegistry::instance().hasPendingCalls()
+                    || !QaplaWindows::UiUpdateQueue::instance().empty()
+                    || QaplaLlm::RemoteControlServer::instance().isShutdownRequested();
+                const auto now = std::chrono::steady_clock::now();
+                if (!QaplaWindows::runFrameWhileMinimized(
+                        hasWork, now - lastMinimizedFrame, MINIMIZED_HOUSEKEEPING_INTERVAL)) {
+                    continue;
+                }
+                lastMinimizedFrame = now;
             }
             glfwPollEvents();
 
@@ -460,7 +481,10 @@ namespace {
                 // the window system decides when the frame is over. See UiThreadWatch::Waiting.
                 QaplaWindows::UiThreadWatch::Waiting waiting(
                     QaplaWindows::UiThreadWatch::SWAP_SECTION);
-                glfwSwapBuffers(window);
+                // Nothing to show while minimized; the frame ran for its work, not its picture.
+                if (!minimized) {
+                    glfwSwapBuffers(window);
+                }
             }
             
             {
@@ -531,6 +555,9 @@ namespace {
         // Before the windows go: a handler still waiting on the tool queue would be waiting on a
         // UI thread that is no longer running one.
         QaplaLlm::RemoteControlServer::instance().stop();
+        // Nothing may wake a loop that has ended, and glfwPostEmptyEvent() must not be called
+        // once GLFW is gone -- engine detection threads can still post changes after this.
+        QaplaWindows::UiThreadWakeUp::setHandler({});
 
         // And before anything static goes: whatever the chatbot window is holding has to let go
         // of its callback registrations here, while the callback managers are still alive. A

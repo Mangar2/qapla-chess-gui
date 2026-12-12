@@ -19,6 +19,8 @@
 
 #include "ui-update-queue.h"
 
+#include "ui-thread-wakeup.h"
+
 #include <utility>
 
 namespace QaplaWindows {
@@ -32,8 +34,13 @@ void UiUpdateQueue::post(std::function<void()> change) {
     if (!change) {
         return;
     }
-    std::scoped_lock lock(mutex_);
-    pending_.push_back(std::move(change));
+    {
+        std::scoped_lock lock(mutex_);
+        pending_.push_back(std::move(change));
+    }
+    // A minimized window sleeps in the event wait; without this the change would wait for the
+    // window to be shown again.
+    UiThreadWakeUp::request();
 }
 
 void UiUpdateQueue::applyAll() {

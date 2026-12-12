@@ -259,6 +259,9 @@ if(QAPLA_BUILD_UNIT_TESTS)
       src/llm/llm-finetuning-writer.cpp
       src/os-helpers.cpp
       src/ui-thread-watch.cpp
+      # Handing work to a sleeping frame loop: GuiToolRegistry and the server call it.
+      src/ui-thread-wakeup.cpp
+      src/ui-update-queue.cpp
     )
 
     # os-helpers.cpp leaves the macOS specific parts to os-helpers-apple.cpp

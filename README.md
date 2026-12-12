@@ -197,6 +197,9 @@ inherits one. The file is removed when the server stops.
 Tournaments, SPRT runs, EPD analysis and CLOP parameter tuning can all be started, watched and
 read back this way, while the window stays usable by hand.
 
+A minimized window keeps answering. It draws nothing then and sleeps between calls: each call wakes
+it, and otherwise it runs once every 10 seconds for autosave and `/wait`.
+
 A finished run is kept with `save_results` and brought back with `load_results`, which take the
 path as an argument rather than opening the file picker the *Load* and *Save As* buttons use — a
 native dialog has nobody to answer it when the caller is a script. Tournament and SPRT write the

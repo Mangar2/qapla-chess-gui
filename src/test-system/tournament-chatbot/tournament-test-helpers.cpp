@@ -222,6 +222,29 @@ namespace QaplaTest::TournamentChatbot {
         waitForTournamentStopped(ctx, 10.0f);
     }
 
+    bool createFinishedTournamentState(ImGuiTestContext* ctx) {
+        createIncompleteTournamentState(ctx);
+        auto& tournamentData = QaplaWindows::TournamentData::instance();
+
+        // Fast games, so the two of them are over in seconds.
+        auto& globalSettings = tournamentData.getGlobalSettings();
+        QaplaWindows::ImGuiEngineGlobalSettings::TimeControlSettings tcSettings;
+        tcSettings.timeControl = "1.0+0.01";
+        globalSettings.setTimeControlSettings(tcSettings);
+
+        tournamentData.startTournament();
+        tournamentData.setPoolConcurrency(2, true, true);
+        constexpr float maxWaitSeconds = 60.0F;
+        constexpr float sleepInterval = 0.2F;
+        float waited = 0.0F;
+        while (!tournamentData.isFinished() && waited < maxWaitSeconds) {
+            ctx->SleepNoSkip(sleepInterval, sleepInterval);
+            waited += sleepInterval;
+        }
+        waitForTournamentStopped(ctx, 10.0F);
+        return tournamentData.isFinished() && tournamentData.getPlayedGames() > 0;
+    }
+
 } // namespace QaplaTest::TournamentChatbot
 
 #endif // IMGUI_ENABLE_TEST_ENGINE

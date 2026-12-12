@@ -113,6 +113,13 @@ namespace QaplaTest::TournamentChatbot {
      */
     void createIncompleteTournamentState(ImGuiTestContext* ctx);
 
+    /**
+     * @brief Plays a two-game tournament to its end, so a finished tournament with results is
+     * loaded but not running.
+     * @return true if every game was played within the time allowed
+     */
+    bool createFinishedTournamentState(ImGuiTestContext* ctx);
+
 } // namespace QaplaTest::TournamentChatbot
 
 #endif // IMGUI_ENABLE_TEST_ENGINE

@@ -21,6 +21,7 @@
 
 #include "../callback-manager.h"
 #include "../os-helpers.h"
+#include "../ui-thread-wakeup.h"
 #include "../ui-thread-watch.h"
 
 #include "activity-watch.h"
@@ -389,6 +390,8 @@ bool RemoteControlServer::start(const RemoteControlOptions& options) {
         // half-truth but the only honest thing available, since the connection dies with the
         // process it is asking to end; the caller's real confirmation is the process exiting.
         impl_->shutdownRequested.store(true, std::memory_order_release);
+        // The frame loop reads the flag, and it sleeps while the window is minimized.
+        QaplaWindows::UiThreadWakeUp::request();
 
         auto object = QaplaTester::Json::JsonValue::object();
         object["ok"] = true;

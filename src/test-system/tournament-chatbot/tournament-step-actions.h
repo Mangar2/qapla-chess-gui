@@ -77,6 +77,7 @@ namespace QaplaTest::TournamentChatbot {
         NewTournament,   // Click "New tournament"
         SaveTournament,  // Click "Save tournament" (opens file dialog)
         LoadTournament,  // Click "Load tournament" (opens file dialog)
+        ShowResults,     // Click "Show Results" (only offered once games were played)
         Cancel           // Click "Cancel"
     };
 
@@ -90,6 +91,7 @@ namespace QaplaTest::TournamentChatbot {
      *   - NewTournament: Tournament cleared, goes to GlobalSettings
      *   - SaveTournament: Opens save dialog, stays in Menu (unless file selected)
      *   - LoadTournament: Opens load dialog, goes to Start if file selected
+     *   - ShowResults: Shows the result tables of the current tournament
      *   - Cancel: Chatbot closes
      */
     bool executeMenuStep(ImGuiTestContext* ctx, MenuAction action);

@@ -40,6 +40,9 @@ private:
      */
     [[nodiscard]] bool isRunning() const;
 
+    /** @brief Whether the current tournament has results worth showing, e.g. after loading. */
+    [[nodiscard]] bool hasResults() const;
+
     /**
      * @brief Gets the external concurrency value.
      * @return The external concurrency value.

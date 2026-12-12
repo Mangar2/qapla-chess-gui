@@ -239,6 +239,12 @@ public:
     /** @brief Must be called once per frame from the UI thread. */
     void processQueue();
 
+    /**
+     * @brief Whether a call waits for processQueue(). The frame loop asks this while the window
+     * is minimized, to run a frame only when there is something to answer.
+     */
+    [[nodiscard]] bool hasPendingCalls();
+
 private:
     struct QueuedCall {
         std::string name;

@@ -19,6 +19,7 @@
 
 #include "gui-tool-registry.h"
 
+#include "../ui-thread-wakeup.h"
 #include "../ui-thread-watch.h"
 
 #include <algorithm>
@@ -173,11 +174,18 @@ GuiToolResult GuiToolRegistry::enqueueAndWait(
         std::scoped_lock lock(queueMutex_);
         queue_.push_back(std::move(call));
     }
+    // processQueue() runs in the frame loop, which sleeps while the window is minimized.
+    QaplaWindows::UiThreadWakeUp::request();
 
     if (future.wait_for(timeout) != std::future_status::ready) {
         return GuiToolResult{.success = false, .content = "Tool call to '" + name + "' timed out."};
     }
     return future.get();
+}
+
+bool GuiToolRegistry::hasPendingCalls() {
+    std::scoped_lock lock(queueMutex_);
+    return !queue_.empty();
 }
 
 void GuiToolRegistry::processQueue() {
