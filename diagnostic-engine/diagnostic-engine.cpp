@@ -102,11 +102,24 @@ int moveCounter = 0; // Counter for LOSSONTIME mode
 // Utility Functions
 // =============================================================================
 
+/**
+ * @brief The local time of a timestamp, without the shared buffer std::localtime writes to.
+ */
+std::tm localTime(std::time_t timer) {
+    std::tm result{};
+#ifdef _WIN32
+    localtime_s(&result, &timer);
+#else
+    localtime_r(&timer, &result);
+#endif
+    return result;
+}
+
 std::string getTimestamp() {
     auto now = std::chrono::system_clock::now();
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
     auto timer = std::chrono::system_clock::to_time_t(now);
-    std::tm bt = *std::localtime(&timer);
+    std::tm bt = localTime(timer);
     
     std::ostringstream oss;
     oss << std::put_time(&bt, "%Y-%m-%d %H:%M:%S");
@@ -225,7 +238,7 @@ bool initializeLogging() {
     auto now = std::chrono::system_clock::now();
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
     auto timer = std::chrono::system_clock::to_time_t(now);
-    std::tm bt = *std::localtime(&timer);
+    std::tm bt = localTime(timer);
     
     std::ostringstream logFileNameStream;
     logFileNameStream << "diagnostic-engine-" 

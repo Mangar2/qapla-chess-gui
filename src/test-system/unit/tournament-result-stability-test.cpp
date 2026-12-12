@@ -519,7 +519,7 @@ TEST_CASE("Tournament results survive switching round-robin to gauntlet", "[engi
         tournament.createTournament(gauntletEngines, config);
 
         // As written by the round-robin: games in First's view (1 = First won).
-        QaplaHelpers::IniFile::Section section{ .name = "round" };
+        QaplaHelpers::IniFile::Section section{ .name = "round", .entries = {} };
         section.addEntry("round", "1");
         section.addEntry("engineA", "First");
         section.addEntry("engineB", "Second");
