@@ -136,7 +136,8 @@ namespace {
     std::string statusText(SprtTournamentData& sprtData) {
         auto names = engineNamesOf(sprtData);
         const auto& config = sprtData.sprtConfig();
-        const auto& openingsFile = sprtData.tournamentOpening().openings().file;
+        const auto& openings = sprtData.tournamentOpening().openings();
+        const auto& openingsFile = openings.file;
         const auto& pgnFile = sprtData.tournamentPgn().pgnOptions().file;
 
         std::string runState = runStateText(sprtData);
@@ -156,14 +157,15 @@ namespace {
         return std::format(
             "Champion (comparison engine): {}. Challenger (engine under test): {}. "
             "Time control: {}. Elo bounds: H0={:.2f}, H1={:.2f}. Alpha={:.3f}, Beta={:.3f}. "
-            "Max games: {}. Model: {}{}. Openings file: {}. PGN output file: {}. "
-            "Concurrency: {}. {} {}",
+            "Max games: {}. Model: {}{}. Openings file: {}. Openings order: {}, seed {}. "
+            "PGN output file: {}. Concurrency: {}. {} {}",
             names.champion.empty() ? "(not set)" : names.champion,
             names.challenger.empty() ? "(not set)" : names.challenger,
             sprtData.getGlobalSettings().getTimeControlSettings().timeControl,
             config.eloH0, config.eloH1, config.alpha, config.beta, config.maxGames,
             config.model, config.pentanomial ? " (pentanomial)" : "",
             openingsFile.empty() ? "(not set)" : openingsFile,
+            openings.order, openings.seed,
             pgnFile.empty() ? "(not set)" : pgnFile,
             sprtData.getExternalConcurrency(),
             runState,
@@ -197,6 +199,7 @@ namespace {
         return settings.timeControl || settings.eloH0 || settings.eloH1 || settings.alpha
             || settings.beta || settings.maxGames || settings.model || settings.pentanomial
             || settings.openingsFile || settings.pickOpeningsFile
+            || settings.openingsOrder || settings.openingsSeed
             || settings.pgnFile || settings.pickPgnFile
             || settings.drawMode || settings.drawMinFullMoves
             || settings.drawRequiredConsecutiveMoves || settings.drawCentipawnThreshold
@@ -316,6 +319,20 @@ namespace {
                 data.tournamentOpening().openings().file = *settings.openingsFile;
                 outcome.applied.push_back("openings file: " + *settings.openingsFile);
             }
+        }
+        if (settings.openingsOrder) {
+            const auto& order = *settings.openingsOrder;
+            if (order != "random" && order != "sequential") {
+                outcome.problems.push_back(
+                    "openings order must be \"random\" or \"sequential\" (got \"" + order + "\")");
+            } else {
+                data.tournamentOpening().openings().order = order;
+                outcome.applied.push_back("openings order=" + order);
+            }
+        }
+        if (settings.openingsSeed) {
+            data.tournamentOpening().openings().seed = *settings.openingsSeed;
+            outcome.applied.push_back("openings seed=" + std::to_string(*settings.openingsSeed));
         }
         if (settings.pickPgnFile) {
             pickPgnFile(data, outcome);

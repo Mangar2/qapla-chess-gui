@@ -77,6 +77,13 @@ namespace {
         params.push_back(Tools::openingsFileParam<Request>(
             "Path to existing EPD/PGN/BOK opening book file on disk."));
         params.push_back(Tools::openingsFileDialogParam<Request>());
+        params.push_back(Api::stringParam<Request>("openings_order", &SprtSettings::openingsOrder,
+            "Order the openings are taken from the book: \"random\" or \"sequential\" (from the "
+            "start of the file). Default sequential."));
+        params.push_back(Api::integerParam<Request>("openings_seed", &SprtSettings::openingsSeed,
+            "Seed of the random opening order. The same seed draws the same openings again; a "
+            "different seed tests on different ones. Only used with openings_order \"random\". "
+            "Default 815."));
         params.push_back(Tools::pgnFileParam<Request>());
         params.push_back(Tools::pgnFileDialogParam<Request>());
         params.push_back(Api::integerParam<Request>("concurrency", &SprtSettings::concurrency,
@@ -92,7 +99,8 @@ void registerSprtTools(GuiToolRegistry& registry) {
             .description =
                 "Sets everything about the SPRT test: champion/challenger (its two "
                 "engines), time_control, elo0/elo1 (H0/H1 Elo bounds), alpha, beta, "
-                "max_games, model, pentanomial, openings_file, pgn_file, concurrency, "
+                "max_games, model, pentanomial, openings_file, openings_order, openings_seed, "
+                "pgn_file, concurrency, "
                 "draw_mode/draw_min_full_moves/draw_required_consecutive_moves/"
                 "draw_centipawn_threshold, resign_mode/"
                 "resign_required_consecutive_moves/resign_centipawn_threshold/"

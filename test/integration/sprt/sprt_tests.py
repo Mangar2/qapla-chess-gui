@@ -71,6 +71,39 @@ def get_tests() -> List[Dict[str, Any]]:
             ],
         },
         {
+            "name": "sprt-random-opening-order-survives-a-restart",
+            "description": "Opening order and seed are set over HTTP and kept by the next session",
+            "engines": [ec.DIAG, ec.DIAG_B],
+            "steps": [
+                {"call": "configure_sprt",
+                 "args": _sprt_configuration(openings_order="random", openings_seed=4711),
+                 "id": "config"},
+                {"restart": True},
+                {"call": "get_status", "args": {"type": "sprt"}, "id": "after"},
+            ],
+            "validators": [
+                {"type": "ok", "step": "config"},
+                {"type": "content", "step": "config", "pattern": "Openings order: random, seed 4711"},
+                {"type": "content", "step": "after", "pattern": "Openings order: random, seed 4711"},
+                {"type": "fileContent", "path": "qapla-chess-gui.ini", "content": "srand=4711"},
+            ],
+        },
+        {
+            "name": "sprt-unknown-opening-order-is-refused",
+            "description": "An opening order other than random or sequential changes nothing",
+            "engines": [ec.DIAG, ec.DIAG_B],
+            "steps": [
+                {"call": "configure_sprt", "args": _sprt_configuration(openings_order="random")},
+                {"call": "configure_sprt", "args": {"openings_order": "shuffled"},
+                 "expect_ok": False, "id": "bad"},
+            ],
+            "validators": [
+                {"type": "failed", "step": "bad"},
+                {"type": "content", "step": "bad", "pattern": "\"random\" or \"sequential\""},
+                {"type": "content", "step": "bad", "pattern": "Openings order: random"},
+            ],
+        },
+        {
             "name": "sprt-concurrency-survives-a-stop",
             "description": "An abrupt stop leaves the configured concurrency alone",
             "engines": [ec.DIAG, ec.DIAG_B],

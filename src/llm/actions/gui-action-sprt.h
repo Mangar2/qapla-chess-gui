@@ -64,6 +64,12 @@ struct SprtSettings {
     /** @brief Ask the user for the openings book via a native file picker. See ActionResult::endsTurn. */
     bool pickOpeningsFile = false;
 
+    /** @brief Order the openings are taken in: "random" or "sequential"; anything else is rejected. */
+    std::optional<std::string> openingsOrder;
+
+    /** @brief Seed of the random opening order: the same seed draws the same openings. */
+    std::optional<uint32_t> openingsSeed;
+
     std::optional<std::string> pgnFile;
 
     /** @brief Ask the user for the PGN output file via a native save dialog. */
