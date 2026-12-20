@@ -2,6 +2,7 @@
 
 #include "../chatbot-thread.h"
 #include "../chatbot-step.h"
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
