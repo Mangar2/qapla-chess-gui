@@ -427,3 +427,6 @@ imgui.ini
 # fresh checkout fails seven unit tests and the EPD suites, on every platform.
 !src/test-system/unit/test-openings.pgn
 !src/test-system/test-data/wmtest.epd
+
+# Temporary files: scratch scripts, logs, test output
+/tmp/
