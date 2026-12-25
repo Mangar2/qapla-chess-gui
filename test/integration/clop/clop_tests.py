@@ -43,6 +43,7 @@ def get_tests() -> List[Dict[str, Any]]:
                 {"call": "configure_clop", "args": _clop_configuration(), "id": "config"},
                 {"call": "start", "args": {"type": "clop"}, "id": "start"},
                 {"wait": "clop", "timeout": 300, "id": "run"},
+                {"state": True, "id": "state"},
             ],
             "validators": [
                 {"type": "content", "step": "config", "pattern": "Hash (1..64)"},
@@ -50,6 +51,9 @@ def get_tests() -> List[Dict[str, Any]]:
                 {"type": "ok", "step": "start"},
                 {"type": "waitReason", "step": "run", "expected": "finished"},
                 {"type": "content", "step": "run", "pattern": "Hash"},
+                # Four samples are too few for a statement; that the column arrives is the point.
+                {"type": "resultCell", "step": "state", "activity": "clop",
+                 "row": 0, "column": "Relevance", "expected": "too few samples"},
             ],
         },
         {
